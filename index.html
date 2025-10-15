@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Домашнее задание 4 - Объекты</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #34495e;
+            margin-top: 30px;
+        }
+        .task {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-size: 14px;
+        }
+        .test-results {
+            margin-top: 30px;
+            padding: 20px;
+            background: #34495e;
+            color: white;
+            border-radius: 8px;
+        }
+        .code-example {
+            background: #f8f9fa;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .student-card {
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            background: #f8f9fa;
+        }
+        .success {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .error {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Нетология</h1>
+    <h2>Домашнее задание к лекции 4. «Объекты»</h2>
+
+    <div class="task">
+        <h3>Задача №1 - Инкапсуляция студента</h3>
+        <p>Создание системы управления студентами с использованием конструктора и прототипов.</p>
+
+        <div class="code-example">
+            <strong>Функциональность:</strong><br>
+            - Создание студентов с базовыми свойствами<br>
+            - Установка предмета<br>
+            - Добавление оценок<br>
+            - Вычисление среднего балла<br>
+            - Отчисление студентов<br>
+            - Защита от добавления оценок отчисленным студентам
+        </div>
+
+        <pre><code>function Student(name, gender, age) {
+  this.name = name;
+  this.gender = gender;
+  this.age = age;
+  this.marks = [];
+}
+
+Student.prototype.setSubject = function (subjectName) {
+  this.subject = subjectName;
+};
+
+Student.prototype.addMarks = function (...marksToAdd) {
+  if (!this.marks) {
+    console.log('Студент отчислен, нельзя добавлять оценки');
+    return;
+  }
+
+  this.marks.push(...marksToAdd);
+};
+
+Student.prototype.getAverage = function () {
+  if (!this.marks || this.marks.length === 0) {
+    return 0;
+  }
+
+  const sum = this.marks.reduce((total, mark) => total + mark, 0);
+  return sum / this.marks.length;
+};
+
+Student.prototype.exclude = function (reason) {
+  delete this.subject;
+  delete this.marks;
+  this.excluded = reason;
+};</code></pre>
+    </div>
+
+    <div class="test-results">
+        <h3>Демонстрация работы</h3>
+        <div id="demoResults"></div>
+        <button onclick="runDemo()">Запустить демонстрацию</button>
+        <button onclick="runTests()">Запустить тесты</button>
+    </div>
+
+    <div id="testResults" class="test-results" style="display: none;">
+        <h3>Результаты тестирования</h3>
+    </div>
+</div>
+
+<script src="task.js"></script>
+<script>
+    function runDemo() {
+        const demoResults = document.getElementById('demoResults');
+        demoResults.innerHTML = '';
+
+        // Создаем студентов
+        const student1 = new Student("Василиса", "женский", 19);
+        const student2 = new Student("Артём", "мужской", 25);
+
+        // Демонстрация работы со студентом 1
+        student1.setSubject("Algebra");
+        student1.addMarks(4, 5, 4, 5);
+
+        const card1 = document.createElement('div');
+        card1.className = 'student-card';
+        card1.innerHTML = `
+            <h4>Студент 1: ${student1.name}</h4>
+            <p>Предмет: ${student1.subject}</p>
+            <p>Оценки: ${student1.marks.join(', ')}</p>
+            <p>Средний балл: ${student1.getAverage()}</p>
+            <p>Статус: активен</p>
+        `;
+        demoResults.appendChild(card1);
+
+        // Демонстрация работы со студентом 2
+        student2.setSubject("Geometry");
+        student2.exclude('плохая учёба');
+
+        const card2 = document.createElement('div');
+        card2.className = 'student-card';
+        card2.innerHTML = `
+            <h4>Студент 2: ${student2.name}</h4>
+            <p>Предмет: ${student2.subject || 'не установлен'}</p>
+            <p>Оценки: ${student2.marks ? student2.marks.join(', ') : 'нет доступа'}</p>
+            <p>Средний балл: ${student2.getAverage()}</p>
+            <p>Статус: отчислен (${student2.excluded})</p>
+        `;
+        demoResults.appendChild(card2);
+
+        // Попытка добавить оценки отчисленному студенту
+        const attempt = document.createElement('div');
+        attempt.innerHTML = `<p>Попытка добавить оценку отчисленному студенту: </p>`;
+        demoResults.appendChild(attempt);
+
+        // Это вызовет сообщение в консоли
+        student2.addMarks(5);
+    }
+
+    function runTests() {
+        const testResults = document.getElementById('testResults');
+        testResults.style.display = 'block';
+        testResults.innerHTML = '<h3>Результаты тестирования</h3>';
+
+        const tests = [];
+
+        // Тест 1: Сохранение базовых свойств
+        try {
+            const student = new Student("Иван", "мужской", 20);
+            tests.push({
+                name: 'Сохранение базовых свойств',
+                result: student.name === "Иван" && student.gender === "мужской" && student.age === 20 && Array.isArray(student.marks),
+                expected: true
+            });
+        } catch (e) {
+            tests.push({
+                name: 'Сохранение базовых свойств',
+                result: false,
+                expected: true,
+                error: e.message
+            });
+        }
+
+        // Тест 2: Установка предмета
+        try {
+            const student = new Student("Мария", "женский", 19);
+            student.setSubject("Математика");
+            tests.push({
+                name: 'Установка предмета работает корректно',
+                result: student.subject === "Математика",
+                expected: true
+            });
+        } catch (e) {
+            tests.push({
+                name: 'Установка предмета работает корректно',
+                result: false,
+                expected: true,
+                error: e.message
+            });
+        }
+
+        // Тест 3: Добавление группы оценок
+        try {
+            const student = new Student("Петр", "мужской", 21);
+            student.addMarks(4, 5, 3);
+            tests.push({
+                name: 'Добавление группы оценок работает корректно',
+                result: student.marks.length === 3 && student.marks[0] === 4 && student.marks[1] === 5 && student.marks[2] === 3,
+                expected: true
+            });
+        } catch (e) {
+            tests.push({
+                name: 'Добавление группы оценок работает корректно',
+                result: false,
+                expected: true,
+                error: e.message
+            });
+        }
+
+        // Тест 4: Вычисление среднего
+        try {
+            const student = new Student("Анна", "женский", 22);
+            student.addMarks(5, 4, 5, 4);
+            tests.push({
+                name: 'Вычисление среднего работает корректно',
+                result: student.getAverage() === 4.5,
+                expected: true
+            });
+        } catch (e) {
+            tests.push({
+                name: 'Вычисление среднего работает корректно',
+                result: false,
+                expected: true,
+                error: e.message
+            });
+        }
+
+        // Тест 5: Отчисление студента
+        try {
+            const student = new Student("Сергей", "мужской", 23);
+            student.exclude('академическая неуспеваемость');
+            tests.push({
+                name: 'Отчисление студента работает корректно',
+                result: student.excluded === 'академическая неуспеваемость' && !student.subject && !student.marks,
+                expected: true
+            });
+        } catch (e) {
+            tests.push({
+                name: 'Отчисление студента работает корректно',
+                result: false,
+                expected: true,
+                error: e.message
+            });
+        }
+
+        // Тест 6: Невозможность добавлять оценки отчисленному студенту
+        try {
+            const student = new Student("Ольга", "женский", 24);
+            student.exclude('нарушение дисциплины');
+            const originalMarks = student.marks;
+            student.addMarks(5, 4);
+            tests.push({
+                name: 'Невозможность добавлять оценки отчисленному студенту',
+                result: student.marks === originalMarks, // marks должно остаться undefined
+                expected: true
+            });
+        } catch (e) {
+            tests.push({
+                name: 'Невозможность добавлять оценки отчисленному студенту',
+                result: false,
+                expected: true,
+                error: e.message
+            });
+        }
+
+        // Вывод результатов тестов
+        tests.forEach(test => {
+            const div = document.createElement('div');
+            const isSuccess = test.result === test.expected;
+            div.innerHTML = `
+                <strong>${test.name}</strong>:
+                <span class="${isSuccess ? 'success' : 'error'}">${test.result ? 'ПРОЙДЕН' : 'НЕ ПРОЙДЕН'}</span>
+                ${test.error ? `<br><small>Ошибка: ${test.error}</small>` : ''}
+            `;
+            testResults.appendChild(div);
+        });
+    }
+
+    // Автозапуск демо при загрузке
+    document.addEventListener('DOMContentLoaded', runDemo);
+</script>
+</body>
+</html>
